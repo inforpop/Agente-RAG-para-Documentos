@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>📚 Agente RAG para Documentos — Clássico x Quântico | Inforpop</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/estilo.css') }}">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+</head>
+<body>
+<header class="cabecalho">
+  <div class="cab-esq">
+    <h1>📚 Agente RAG para Documentos</h1>
+    <p class="sub">Agente de IA em Python · Flask · Computação Clássica x Computação Quântica</p>
+    <div class="contatos">
+      <strong>📞 Meus Contatos:</strong>
+      <a href="https://www.inforpop.com" target="_blank" rel="noopener">www.inforpop.com</a>
+      <span>📱 WhatsApp: <a href="https://wa.me/5521999618643" target="_blank" rel="noopener">55 21 99961-8643</a></span>
+      <span>✉️ Email: <a href="mailto:inforpop@hotmail.com">inforpop@hotmail.com</a></span>
+      <span>🔗 LinkedIn: <a href="https://www.linkedin.com/in/pedro-paulo-ribeiro-pcd-1451498/" target="_blank" rel="noopener">Pedro Paulo Ribeiro</a></span>
+    </div>
+  </div>
+  <img class="banner" src="{{ url_for('static', filename='img/banner.png') }}"
+       alt="Qualidade, Agilidade e Simplicidade — Diploma de Graduação em Ciência de Dados (UNINASSAU)">
+</header>
+
+<main>
+  <!-- Base de documentos (compartilhada pelas duas abas) -->
+  <section class="cartao">
+    <div class="titulo-linha">
+      <h2>🗂️ Base de documentos</h2>
+      <div class="acoes">
+        <label class="botao">⬆️ Enviar PDF/DOCX/TXT/MD
+          <input id="arquivos" type="file" multiple accept=".pdf,.docx,.txt,.md" hidden>
+        </label>
+        <button id="reiniciar" class="botao sec">↺ Exemplos</button>
+      </div>
+    </div>
+    <div id="lista-docs" class="docs"></div>
+    <p id="msg-upload" class="msg"></p>
+  </section>
+
+  <nav class="abas">
+    <button class="aba ativa" data-aba="classico">🖥️ Computação Clássica</button>
+    <button class="aba" data-aba="quantico">⚛️ Computação Quântica</button>
+  </nav>
+
+  {% for modo, titulo, descricao in [
+      ('classico', 'Recuperação Clássica', 'TF-IDF (unigramas + bigramas) → similaridade do cosseno → top-k trechos → geração da resposta.'),
+      ('quantico', 'Recuperação Quântica (simulada)', 'Codificação por amplitude (4 qubits = 16 amplitudes) → Swap Test (fidelidade |⟨q|ψ⟩|²) → Algoritmo de Grover → medição → geração da resposta.')] %}
+  <section class="painel {% if loop.first %}ativo{% endif %}" id="painel-{{ modo }}">
+    <div class="cartao">
+      <h2>{{ titulo }}</h2>
+      <p class="desc">{{ descricao }}</p>
+      <form class="pergunta" data-modo="{{ modo }}">
+        <input name="pergunta" placeholder="Pergunte algo sobre os documentos… ex.: Como funciona o Swap Test?" required>
+        <select name="k" title="Trechos recuperados">
+          <option value="3">top-3</option><option value="4" selected>top-4</option><option value="5">top-5</option>
+        </select>
+        <button class="botao">Perguntar</button>
+      </form>
+      <div class="sugestoes">
+        <button type="button" class="chip">O que é RAG?</button>
+        <button type="button" class="chip">Como funciona o algoritmo de Grover?</button>
+        <button type="button" class="chip">Quais formatos de documento o agente aceita?</button>
+      </div>
+    </div>
+
+    <div class="kpis" id="kpis-{{ modo }}"></div>
+
+    <div class="grade">
+      <div class="cartao">
+        <h3>🤖 Resposta do agente <span class="tag" id="gerador-{{ modo }}"></span></h3>
+        <div class="resposta" id="resposta-{{ modo }}">Faça uma pergunta para começar.</div>
+      </div>
+      <div class="cartao">
+        <h3>{% if modo == 'classico' %}📊 Similaridade do cosseno{% else %}📊 Medições após Grover{% endif %}</h3>
+        <canvas id="grafico-{{ modo }}" height="220"></canvas>
+      </div>
+    </div>
+
+    {% if modo == 'quantico' %}
+    <div class="grade">
+      <div class="cartao">
+        <h3>🔬 Circuito do Swap Test</h3>
+<pre class="circuito">ancilla |0⟩ ──H──────●──────H──M  → P(0) = ½ + ½·|⟨q|ψ⟩|²
+                     │
+pergunta |q⟩ ──/4───╳──────────
+                     │
+trecho  |ψ⟩ ──/4───╳──────────   (Fredkin = SWAP controlado)</pre>
+      </div>
+      <div class="cartao">
+        <h3>🌀 Amplitudes da pergunta |q⟩</h3>
+        <canvas id="amplitudes" height="200"></canvas>
+      </div>
+    </div>
+    {% endif %}
+
+    <div class="cartao">
+      <h3>📑 Fontes recuperadas</h3>
+      <div id="fontes-{{ modo }}" class="fontes"></div>
+    </div>
+  </section>
+  {% endfor %}
+</main>
+
+<footer>Pedro Paulo Ribeiro · <a href="https://www.inforpop.com" target="_blank" rel="noopener">www.inforpop.com</a> · Qualidade · Agilidade · Simplicidade</footer>
+<script src="{{ url_for('static', filename='js/app.js') }}"></script>
+</body>
+</html>
